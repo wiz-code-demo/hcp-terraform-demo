@@ -9,6 +9,9 @@ provider "aws" {
 # VPC
 resource "aws_vpc" "main" {
   cidr_block = var.vpc_cidr
+  tags = {
+    Name = "hcp-terraform-demo-vpc"
+  }
 }
 
 # Public Subnets
@@ -17,11 +20,17 @@ resource "aws_subnet" "public" {
   vpc_id                  = aws_vpc.main.id
   cidr_block              = var.public_subnet_cidrs[count.index]
   map_public_ip_on_launch = true
+  tags = {
+    Name = "hcp-terraform-demo-public-subnet-${count.index}"
+  }
 }
 
 # Internet Gateway
 resource "aws_internet_gateway" "gw" {
   vpc_id = aws_vpc.main.id
+  tags = {
+    Name = "hcp-terraform-demo-igw"
+  }
 }
 
 # Route Table
@@ -31,6 +40,9 @@ resource "aws_route_table" "public" {
   route {
     cidr_block = "0.0.0.0/0"
     gateway_id = aws_internet_gateway.gw.id
+  }
+  tags = {
+    Name = "hcp-terraform-demo-public-rt"
   }
 }
 
@@ -42,9 +54,12 @@ resource "aws_route_table_association" "public" {
 
 # Security Group for web servers
 resource "aws_security_group" "web_sg" {
-  name        = "web-sg"
+  name        = "hcp-terraform-demo-web-sg"
   description = "Allow HTTP and SSH"
   vpc_id      = aws_vpc.main.id
+  tags = {
+    Name = "hcp-terraform-demo-web-sg"
+  }
 
   ingress {
     from_port   = 22
@@ -98,13 +113,13 @@ resource "aws_instance" "web" {
               EOF
 
   tags = {
-    Name = "WebServer-${count.index}"
+    Name = "hcp-terraform-demo-webserver-${count.index}"
   }
 }
 
 # ALB
 resource "aws_lb" "main" {
-  name               = "web-alb"
+  name               = "hcp-terraform-demo-alb"
   internal           = false
   load_balancer_type = "application"
   security_groups    = [aws_security_group.web_sg.id]
@@ -112,7 +127,7 @@ resource "aws_lb" "main" {
 }
 
 resource "aws_lb_target_group" "web_tg" {
-  name        = "web-tg"
+  name        = "hcp-terraform-demo-web-tg"
   port        = 80
   protocol    = "HTTP"
   vpc_id      = aws_vpc.main.id
