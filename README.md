@@ -3,6 +3,7 @@
 This directory contains the initial files to start a Terraform project.
 
 ## Files
+
 - `main.tf`: Main Terraform configuration
 - `variables.tf`: Input variables
 - `outputs.tf`: Output values
@@ -11,6 +12,7 @@ This directory contains the initial files to start a Terraform project.
 - `README.md`: Project documentation
 
 ## Getting Started
+
 1. Install [Terraform](https://www.terraform.io/downloads.html)
 2. Initialize the project:
    ```sh
